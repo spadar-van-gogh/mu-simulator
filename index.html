@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%20role%3D%22img%22%20aria-label%3D%22%D0%97%D0%BD%D0%B0%D1%87%D0%BE%D0%BA%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B0%3A%20%D0%BC%D1%8F%D1%87%20%D0%B2%D0%BB%D0%B5%D1%82%D0%B0%D0%B5%D1%82%20%D0%B2%20%D0%B2%D0%BE%D1%80%D0%BE%D1%82%D0%B0%22%3E%3Cpath%20d%3D%22M8%208H92V52Q90%2082%2050%2097Q10%2082%208%2052Z%22%20fill%3D%22%23b3122e%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M28%2033V68M39%2033V68M50%2033V68M61%2033V68M72%2033V68M17%2044H83M17%2056H83%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221%22%20opacity%3D%22.45%22/%3E%3Cpath%20d%3D%22M17%2070V32H83V70%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M22%2082L49%2059M36%2083L53%2068%22%20stroke%3D%22%23ffd23f%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2266%22%20cy%3D%2247%22%20r%3D%2213%22%20fill%3D%22%23fff%22%20stroke%3D%22%2337003c%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M66%2041l6%204.5-2.3%207h-7.4l-2.3-7zM66%2041v-7M72%2045.500l6.500-2M69.700%2052.500l4%205.500M62.300%2052.500l-4%205.500M60%2045.500l-6.500-2%22%20fill%3D%22%2337003c%22%20stroke%3D%22%2337003c%22%20stroke-width%3D%221.8%22/%3E%3C/svg%3E">
+<title>Симулятор сезона Манчестер Юнайтед 2026/27</title>
+<meta name="claude:search" content="Интерактивный симулятор остатка сезона АПЛ 2026/27 для Манчестер Юнайтед. Тысячи прогонов методом Монте-Карло, веер прогноза очков, распределение итоговых мест и анимация отдельного сезона. Можно менять силу команды и фиксировать исходы матчей.">
+<style>
+:root{--bg:#f5f2f7;--card:#fff;--ink:#37003c;--ink2:#6d5a72;--grid:#ebe6ee;--axis:#c9bfce;--line:rgba(55,0,60,.12);--s1:#6a1fc2;--s2:#009c86;--bad:#e90052;--mid:#ddd6e1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){--bg:#1d0524;--card:#2a0a35;--ink:#fff;--ink2:#c5b3cc;--grid:#43204f;--axis:#6b4a77;--line:rgba(255,255,255,.12);--s1:#9a6cf5;--s2:#00b894;--bad:#dd2f6c;--mid:#5d4a66;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1d0524;--card:#2a0a35;--ink:#fff;--ink2:#c5b3cc;--grid:#43204f;--axis:#6b4a77;--line:rgba(255,255,255,.12);--s1:#9a6cf5;--s2:#00b894;--bad:#dd2f6c;--mid:#5d4a66;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:26px;line-height:1.2;margin:0 0 4px}h2{font-size:17px;margin:0 0 4px}
+p{margin:0}.sub{color:var(--ink2);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px;min-width:0}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--axis);border-radius:999px;padding:7px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--s1);border-color:var(--s1);color:#fff}
+button.primary{background:#00ff85;border-color:#00ff85;color:#37003c;font-weight:700;border-radius:999px;padding:9px 20px}
+header{background:linear-gradient(115deg,#37003c 0%,#37003c 55%,#5b0a6e 80%,#963cff 100%);color:#fff;border-radius:14px;padding:22px 20px 24px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,#00ff85,#04f5ff,#963cff,#e90052)}
+header .sub{color:#e4d6ea}header .tag{display:inline-block;font-size:11px;font-weight:700;color:#04f5ff;border:1px solid #04f5ff;border-radius:999px;padding:2px 10px;margin-bottom:10px}
+h2::before{content:"";display:inline-block;width:5px;height:.95em;margin-right:8px;vertical-align:-.1em;border-radius:3px;background:linear-gradient(#04f5ff,#963cff)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--s1)}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink2);font-size:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<style>.crest{position:absolute;right:28px;top:50%;width:112px;height:112px;margin-top:-58px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}header h1,header p{margin-right:140px}@media (max-width:760px){.crest{position:static;display:block;width:64px;height:64px;margin:0 0 10px}header h1,header p{margin-right:0}}</style>
+<svg class="crest" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Значок проекта: мяч влетает в ворота">
+<path d="M8 8H92V52Q90 82 50 97Q10 82 8 52Z" fill="#b3122e" stroke="#ffd23f" stroke-width="4" stroke-linejoin="round"/>
+<path d="M28 33V68M39 33V68M50 33V68M61 33V68M72 33V68M17 44H83M17 56H83" stroke="#fff" stroke-width="1" opacity=".45"/>
+<path d="M17 70V32H83V70" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M22 82L49 59M36 83L53 68" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="66" cy="47" r="13" fill="#fff" stroke="#37003c" stroke-width="2"/>
+<path d="M66 41l6 4.5-2.3 7h-7.4l-2.3-7zM66 41v-7M72 45.500l6.500-2M69.700 52.500l4 5.500M62.300 52.500l-4 5.500M60 45.500l-6.500-2" fill="#37003c" stroke="#37003c" stroke-width="1.8"/>
+</svg>
+<span class="tag">Неофициальный фанатский проект</span>
+<h1>Театр мечты или театр нервов?</h1>
+<p style="font-size:17px;font-weight:600;margin:0 0 6px">Чем закончится сезон для «Манчестер Юнайтед»</p>
+<p class="sub" id="asOf">АПЛ 2026/27</p>
+</header>
+
+<details class="card">
+<summary><b>Как пользоваться</b></summary>
+<ol style="margin:8px 0 0;padding-left:20px">
+<li>Выберите сценарий или подвигайте ползунки: цифры и графики пересчитаются.</li>
+<li>Нажмите «Сыграть один сезон», чтобы увидеть один из возможных вариантов матч за матчем. Это пример, а не прогноз.</li>
+<li>Внизу назначьте исходы матчей кнопками В, Н, П. Они действуют и при смене сценария, пока вы их не снимете.</li>
+<li>Мячи внизу экрана можно пинать: короткое нажатие даёт лёгкий удар, а если удерживать и отпустить, удар будет сильнее. Попробуйте чеканить, не давая мячу упасть. Кнопки справа вверху отключают звук и убирают мячи.</li>
+</ol>
+</details>
+
+<section class="card">
+<style>.hint{display:block;color:var(--ink2);font-size:12px}.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}.sliders label{font-size:13px;display:block}.sliders b{float:right}</style>
+<h2>Сценарий</h2>
+<div class="row" id="presets"></div>
+<p class="sub" id="presetHint" style="margin-top:8px"></p>
+<div class="sliders">
+<label>Изменение силы «МЮ» сейчас <b id="vBoost"></b><input type="range" id="boost" min="-40" max="50" step="5"><span class="hint">Вправо — команда сильнее во всех оставшихся матчах</span></label>
+<label>Эффект зимнего окна (с февраля) <b id="vWin"></b><input type="range" id="win" min="-20" max="40" step="5"><span class="hint">То же, но только с 1 февраля</span></label>
+<label>Вес текущей формы против репутации <b id="vForm"></b><input type="range" id="form" min="0" max="100" step="5"><span class="hint">100% — только нынешняя таблица, 0% — только репутация клубов</span></label>
+</div>
+<div class="row"><span class="sub" id="status" aria-live="polite"></span></div>
+<p class="sub" style="margin-top:8px">Расчёт запускается сам при любом изменении. Почему 10 000 сезонов? Один сезон — дело случая. После тысяч повторов проценты становятся устойчивыми: случайная погрешность расчёта около ±1 п.п. Это не точность самого прогноза.</p>
+</section>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.tiles .card{margin:0;padding:12px 10px;text-align:center;display:flex;flex-direction:column}
+@media (max-width:520px){.tiles .card:last-child{grid-column:1/-1}}.tiles strong{display:block;font-size:30px;line-height:1.2}
+</style>
+<p class="sub" style="margin-top:14px">Медиана — середина всех исходов. «90%» — диапазон без самых крайних случаев. «п.п.» — разница с базовым сценарием в процентных пунктах.</p>
+<div class="tiles">
+<div class="card"><span class="sub">Очки (медиана)</span><strong id="tPts">–</strong><span class="sub" id="tRange"></span></div>
+<div class="card"><span class="sub">Место (медиана)</span><strong id="tPos">–</strong><span class="sub" id="tPosR"></span></div>
+<div class="card"><span class="sub">▼ Вылет</span><strong id="tRel">–</strong><span class="sub" id="dRel">&nbsp;</span><span class="sub">места 18–20</span></div>
+<div class="card"><span class="sub">Топ-10</span><strong id="tTop">–</strong><span class="sub" id="dTop">&nbsp;</span><span class="sub">верхняя половина</span></div>
+<div class="card"><span class="sub">Топ-6</span><strong id="tSix">–</strong><span class="sub">еврокубковая зона</span></div>
+</div>
+
+<section class="card">
+<style>.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--ink2);margin:6px 0}.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px}
+#tip{position:fixed;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:8px;padding:6px 9px;font-size:12px;display:none;z-index:5;white-space:pre-line}
+#live{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}#live b{display:block;font-size:19px}#live[hidden]{display:none}
+details{margin-top:8px;font-size:13px}table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:3px 10px;text-align:right;border-bottom:1px solid var(--grid)}td.l,th.l{text-align:left}.scroll{overflow-x:auto}</style>
+<h2>Прогноз набора очков по турам</h2>
+<div class="legend"><span><i style="background:var(--ink)"></i>факт</span><span><i style="background:var(--s1)"></i>медиана</span><span><i style="background:var(--s1);opacity:.35"></i>50% исходов</span><span><i style="background:var(--s1);opacity:.15"></i>90% исходов</span><span><i style="background:var(--s2)"></i>один сыгранный сезон</span></div>
+<p class="sub">Чем шире фиолетовая полоса, тем больше неопределённость. Наведите курсор или коснитесь графика, чтобы увидеть цифры.</p>
+<div id="fan"></div>
+<div class="row" style="margin-top:10px"><button class="primary" id="play">▶ Сыграть один сезон</button><button id="stop" hidden>Пауза</button></div>
+<div id="live" hidden>
+<div><span class="sub">Матч</span><b id="lMatch"></b></div>
+<div><span class="sub">Счёт «МЮ» : соперник</span><b id="lScore"></b></div>
+<div><span class="sub">Очки</span><b id="lPts"></b></div>
+<div><span class="sub">Место после матча</span><b id="lPos"></b></div>
+</div>
+<details><summary>Таблица значений</summary><div class="scroll" id="fanTable"></div></details>
+<details id="finalBox" hidden><summary>Итоговая таблица сыгранного сезона</summary><div class="scroll" id="finalTable"></div></details>
+</section>
+
+<section class="card">
+<h2>Где команда окажется в мае</h2>
+<p class="sub">Доля симуляций на каждом месте. Розовые столбцы с пометкой «вылет» — зона вылета.</p>
+<div id="hist"></div>
+</section>
+
+<section class="card">
+<style>.match{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(120px,1.4fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--grid)}
+.bar{display:flex;gap:2px;height:20px;font-size:11px;line-height:20px;text-align:center;overflow:hidden;border-radius:4px}.bar span{transition:flex-basis .5s;overflow:hidden;min-width:0}
+.locks button{padding:3px 9px;font-size:12px}.locks{display:flex;gap:4px}
+@media (max-width:600px){.match{grid-template-columns:1fr auto}.match .bar{grid-column:1/-1;order:3}}</style>
+<h2 id="leftTitle">Оставшиеся матчи: «а что, если?»</h2>
+<p class="sub">Зафиксируйте В (победа), Н (ничья) или П (поражение) — прогноз пересчитается. Повторное нажатие снимает фиксацию.</p>
+<div class="legend"><span><i style="background:var(--s1)"></i>победа «МЮ», %</span><span><i style="background:var(--mid)"></i>ничья</span><span><i style="background:var(--bad)"></i>поражение</span></div>
+<div class="row"><button id="next3">Выиграть 3 ближайших</button><button id="clear">Снять все фиксации</button></div>
+<div id="matches"></div>
+</section>
+
+<section class="card">
+<h2>Как это считается</h2>
+<p class="sub">Голы в каждом матче — случайные величины (распределение Пуассона), их среднее зависит от разницы сил команд и домашнего поля. Сила команды — смесь нынешнего набора очков и предсезонной репутации; репутацию оценил я (Claude), это субъективная часть. Симулируется реальный календарь всех 20 клубов. Результаты и расписание обновляются автоматически. При равенстве очков место решает разница мячей только в смоделированных матчах. Травмы, дисквалификации, усталость от Лиги чемпионов и кубки не учитываются. Это игрушечная модель для сравнения сценариев, не инструмент для ставок.</p>
+</section>
+<p class="sub" style="margin-top:14px">Football data provided by the Football-Data.org API.</p>
+<div id="tip"></div>
+</main>
+
+<style>
+#toys{position:fixed;right:10px;top:10px;z-index:8;display:flex;gap:6px}#toys button{width:38px;height:38px;padding:0;font-size:17px}#toys .off{opacity:.55;text-decoration:line-through;text-decoration-thickness:2px}.ball[hidden]{display:none}
+.ball{position:fixed;left:0;top:0;width:52px;height:52px;padding:0;border:0;background:none;z-index:6;touch-action:none;will-change:transform;border-radius:50%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#power{position:fixed;z-index:7;width:64px;height:10px;border-radius:999px;background:#37003c;border:1px solid #fff;overflow:hidden;pointer-events:none}#power i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00ff85,#ffd23f,#e90052);background-size:62px 100%}#power[hidden]{display:none}
+.ball svg{width:52px;height:52px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+#juggle{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:7;background:#37003c;color:#00ff85;font-weight:700;padding:4px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+main{padding-bottom:90px}
+</style>
+<div id="toys"><button id="snd" type="button"></button><button id="ballsBtn" type="button">⚽</button></div>
+<div id="juggle" hidden></div>
+<div id="power" hidden><i></i></div>
+<canvas id="confetti" hidden></canvas>
+<script>
+const FX=(()=>{
+  let ac=null,on=true,best=0;
+  try{on=localStorage.getItem("mu-sound")!=="0"}catch(e){}
+  const btn=document.getElementById("snd");
+  const label=()=>{const t=on?"Выключить звук":"Включить звук";btn.textContent=on?"🔊":"🔇";btn.title=t;btn.setAttribute("aria-label",t)};
+  function ctx(){if(!on)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}catch(e){return null}}
+  function env(c,t,dur,vol){const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.setValueAtTime(vol,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(c.destination);return g}
+  function tone(c,t,dur,f0,f1,vol,type){const o=c.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);o.connect(env(c,t,dur,vol));o.start(t);o.stop(t+dur)}
+  // referee whistle: two close high tones with a fast trill
+  function blow(c,t,dur){const g=env(c,t,dur,.09);for(const f of [2350,2420]){const o=c.createOscillator(),l=c.createOscillator(),d=c.createGain();o.frequency.value=f;l.frequency.value=38;d.gain.value=90;l.connect(d);d.connect(o.frequency);o.connect(g);o.start(t);l.start(t);o.stop(t+dur);l.stop(t+dur)}}
+  function crowd(c,t,dur,freq,vol){const n=c.sampleRate*dur|0,buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n);const s=c.createBufferSource(),f=c.createBiquadFilter();s.buffer=buf;f.type="bandpass";f.frequency.value=freq;f.Q.value=.8;const g=c.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}
+  const play=fn=>{const c=ctx();if(c)fn(c,c.currentTime)};
+  btn.onclick=()=>{on=!on;try{localStorage.setItem("mu-sound",on?"1":"0")}catch(e){}label();if(on)play((c,t)=>blow(c,t,.25));else if(ac)ac.suspend()};
+  label();
+
+  // confetti
+  const cv=document.getElementById("confetti");let raf=0;
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function confetti(){
+    if(calm)return;cancelAnimationFrame(raf);cv.hidden=false;cv.width=innerWidth;cv.height=innerHeight;const g=cv.getContext("2d"),cols=["#00ff85","#04f5ff","#963cff","#e90052","#ffd23f"];
+    const bits=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height*.6,vy:2+Math.random()*3,vx:Math.random()*2-1,a:Math.random()*6,c:cols[Math.random()*5|0]}));const t0=performance.now();
+    (function f(now){g.clearRect(0,0,cv.width,cv.height);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.a+=.15;g.fillStyle=b.c;g.fillRect(b.x,b.y,7,4+4*Math.abs(Math.sin(b.a)))}
+      if(now-t0<3500)raf=requestAnimationFrame(f);else cv.hidden=true})(t0);
+  }
+
+  // kickable balls (own design, not a replica of any match ball)
+  const art=`<svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="#fff" stroke="#37003c" stroke-width="1.5"/><path d="M26 4C36 9 40 17 37 24C30 23 24 16 26 4Z" fill="#963cff"/><path d="M47 33C43 43 34 47 27 44C28 37 36 30 47 33Z" fill="#00ff85"/><path d="M6 36C3 25 7 16 15 13C20 19 18 30 6 36Z" fill="#e90052"/><circle cx="26" cy="27" r="6" fill="#04f5ff" stroke="#37003c"/></svg>`;
+  const R=26,juggle=document.getElementById("juggle");let hideT=0,loop=0,prev=0;
+  const balls=[.12,.82].map((fx,i)=>{const el=document.createElement("button");el.type="button";el.className="ball";el.innerHTML=art;el.setAttribute("aria-label","Пнуть мяч "+(i+1));document.body.appendChild(el);return{el,count:0,x:innerWidth*fx,y:innerHeight-R-4,vx:0,vy:0,a:i*70}});
+  const draw=b=>b.el.style.transform=`translate(${b.x-R}px,${b.y-R}px) rotate(${b.a}deg)`;
+  function step(now){
+    const dt=Math.max(0,Math.min(2.5,(now-prev)/16.7));prev=now;let moving=false;
+    const k=dt/6;
+    for(let sub=0;sub<6;sub++){
+    for(const b of balls){
+      const floor=innerHeight-R-4;
+      b.vy+=.55*k;b.x+=b.vx*k;b.y+=b.vy*k;b.a+=b.vx*2*k;
+      if(b.x<R){b.x=R;b.vx=Math.abs(b.vx)*.8}if(b.x>innerWidth-R){b.x=innerWidth-R;b.vx=-Math.abs(b.vx)*.8}
+      if(b.y<R){b.y=R;b.vy=Math.abs(b.vy)*.6}
+      if(b.y>=floor&&b.vy>=0){b.y=floor;b.count=0;if(b.vy>2.5)b.vy*=-.62;else b.vy=0;b.vx*=Math.pow(.965,k)}
+    }
+    collide();
+    }
+    const floor=innerHeight-R-4;
+    for(const b of balls){
+      if(Math.abs(b.vx)>.08||Math.abs(b.vy)>.08||b.y<floor-1)moving=true;else b.vx=0;
+      draw(b);
+    }
+    loop=moving?requestAnimationFrame(step):0;
+  }
+  // two balls of equal weight: push them apart and swap speed along the line between centres
+  function collide(){
+    const [p,q]=balls;if(p.el.hidden)return;
+    let dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>=2*R)return;
+    if(!d){dx=1;dy=0;d=1}
+    const nx=dx/d,ny=dy/d,push=(2*R-d)/2,floor=innerHeight-R-4;
+    p.x-=nx*push;p.y-=ny*push;q.x+=nx*push;q.y+=ny*push;
+    const v=(p.vx-q.vx)*nx+(p.vy-q.vy)*ny;
+    if(v>0){const j=v*.95;p.vx-=j*nx;p.vy-=j*ny;q.vx+=j*nx;q.vy+=j*ny;if(v>3)play((c,t)=>tone(c,t,.08,260,120,.2))}
+    for(const b of balls){b.x=Math.max(R,Math.min(innerWidth-R,b.x));b.y=Math.min(floor,b.y)}
+    // a ball squeezed against the floor or a wall cannot give way, so the other one moves
+    const gx=q.x-p.x,gy=q.y-p.y,g=Math.hypot(gx,gy)||1;
+    if(g<2*R-.5){const up=p.y<q.y?p:q,o=up===p?q:p,ox=up.x-o.x;up.y=o.y-Math.sqrt(Math.max(0,4*R*R-ox*ox))}
+  }
+  const wake=()=>{if(!loop){prev=performance.now();loop=requestAnimationFrame(step)}};
+  // power 0..1: a tap is a soft touch, a long hold sends the ball to the top of the screen
+  function kick(b,dx,power){
+    play((c,t)=>{tone(c,t,.14,130+90*power,50,.25+.35*power);crowd(c,t,.06,900,.1+.25*power)});
+    const air=b.y<innerHeight-R-30;b.count=air?b.count+1:1;best=Math.max(best,b.count);
+    const top=Math.sqrt(2*.55*(innerHeight-2*R))*1.03, up=9+(Math.max(top,14)-9)*power;
+    b.vx=Math.max(-14,Math.min(14,(dx/R*9+(Math.random()*4-2))*(.6+.7*power)));b.vy=calm?-7:-up;wake();
+    if(b.count>1){juggle.hidden=false;juggle.textContent="Чеканка: "+b.count+" · рекорд: "+best;clearTimeout(hideT);hideT=setTimeout(()=>juggle.hidden=true,2000)}
+  }
+  const meter=document.getElementById("power"),fill=meter.firstElementChild;let aim=null,meterLoop=0;
+  const charge=()=>Math.min(1,(performance.now()-aim.t)/900);
+  function showMeter(){
+    if(!aim)return;const b=aim.b;fill.style.width=(charge()*100)+"%";
+    meter.style.left=Math.max(4,Math.min(innerWidth-68,b.x-32))+"px";meter.style.top=Math.max(4,b.y-R-18)+"px";
+    meterLoop=requestAnimationFrame(showMeter);
+  }
+  function release(fire){
+    if(!aim)return;const {b,dx}=aim,p=charge();aim=null;cancelAnimationFrame(meterLoop);meter.hidden=true;
+    if(fire&&!b.el.hidden)kick(b,dx,p);
+  }
+  balls.forEach(b=>{
+    b.el.onpointerdown=e=>{e.preventDefault();release(false);aim={b,dx:b.x-e.clientX,t:performance.now()};try{b.el.setPointerCapture(e.pointerId)}catch(x){}meter.hidden=false;showMeter()};
+    b.el.onpointerup=()=>release(true);
+    b.el.onpointercancel=()=>release(false);
+    b.el.oncontextmenu=e=>e.preventDefault();
+    b.el.onclick=e=>{if(e.detail===0)kick(b,0,.6)}; // keyboard
+    draw(b);
+  });
+  const bb=document.getElementById("ballsBtn");let shown=true;
+  try{shown=localStorage.getItem("mu-balls")!=="0"}catch(e){}
+  const showBalls=()=>{balls.forEach(b=>b.el.hidden=!shown);bb.classList.toggle("off",!shown);const t=shown?"Убрать мячи":"Вернуть мячи";bb.title=t;bb.setAttribute("aria-label",t)};
+  bb.onclick=()=>{shown=!shown;try{localStorage.setItem("mu-balls",shown?"1":"0")}catch(e){}showBalls()};showBalls();
+  addEventListener("resize",()=>{balls.forEach(b=>{b.x=Math.min(b.x,innerWidth-R);b.y=Math.min(b.y,innerHeight-R-4);draw(b)});wake()});
+
+  return{
+    confetti,
+    kickoff:()=>play((c,t)=>blow(c,t,.5)),
+    result:(a,b)=>play((c,t)=>a>b?crowd(c,t,.5,1400,.3):a<b?tone(c,t,.3,240,140,.12,"triangle"):tone(c,t,.12,420,420,.08)),
+    final:safe=>{play((c,t)=>{blow(c,t,.22);blow(c,t+.32,.22);blow(c,t+.64,.7);safe?crowd(c,t+1.4,1.8,1200,.45):tone(c,t+1.5,1,220,90,.18,"sawtooth")});if(safe)confetti()}
+  };
+})();
+</script>
+
+<script id="engine">
+// name, preseason strength (subjective). Records and calendar come from data.json.
+const TEAMS=[["Манчестер Юнайтед", 0.25],["Арсенал", 0.65],["Манчестер Сити", 0.65],["Брайтон", 0.1],["Ливерпуль", 0.5],["Лидс", -0.2],["Брентфорд", 0],["Астон Вилла", 0.2],["Ньюкасл", 0.2],["Халл Сити", -0.55],["Челси", 0.35],["Борнмут", 0.05],["Тоттенхэм", 0.1],["Ноттингем Форест", -0.05],["Эвертон", -0.05],["Ковентри", -0.45],["Сандерленд", -0.2],["Фулхэм", -0.05],["Кристал Пэлас", -0.05],["Ипсвич", -0.45]].map(([n,p])=>[n,0,0,0,p,0]);
+const DEFAULT_DATA={"asOf":"2026-12-21","teams":[[2,5,9,0],[11,4,1,0],[9,4,3,0],[9,3,4,0],[8,5,3,0],[7,6,3,0],[6,7,3,0],[6,7,3,0],[7,4,5,0],[6,6,4,0],[7,2,7,0],[6,5,5,0],[5,5,6,0],[4,6,6,0],[4,6,6,0],[5,1,10,0],[3,5,8,0],[2,7,7,0],[3,3,10,0],[3,3,10,0]],"mu":[0,3,4,4,5,6,7,7,7,8,8,8,8,11,11,11],"matches":[[0,13,"2026-12-27"],[7,5,"2026-12-26"],[14,16,"2026-12-26"],[17,3,"2026-12-26"],[12,11,"2026-12-26"],[19,6,"2026-12-26"],[9,4,"2026-12-26"],[8,2,"2026-12-26"],[15,10,"2026-12-27"],[18,1,"2026-12-27"],[0,16,"2026-12-30"],[9,5,"2026-12-29"],[12,3,"2026-12-29"],[14,2,"2026-12-29"],[17,1,"2026-12-30"],[15,6,"2026-12-30"],[8,13,"2026-12-30"],[18,11,"2026-12-30"],[7,4,"2026-12-30"],[19,10,"2026-12-30"],[3,0,"2027-01-02"],[5,14,"2027-01-01"],[6,18,"2027-01-02"],[1,19,"2027-01-02"],[16,9,"2027-01-02"],[4,15,"2027-01-02"],[13,17,"2027-01-02"],[11,7,"2027-01-02"],[10,8,"2027-01-03"],[2,12,"2027-01-03"],[0,8,"2027-01-07"],[1,6,"2027-01-05"],[3,11,"2027-01-05"],[13,9,"2027-01-05"],[14,7,"2027-01-05"],[16,4,"2027-01-05"],[17,12,"2027-01-06"],[18,10,"2027-01-06"],[19,15,"2027-01-06"],[5,2,"2027-01-06"],[7,0,"2027-01-16"],[11,19,"2027-01-16"],[2,13,"2027-01-16"],[10,16,"2027-01-16"],[6,3,"2027-01-16"],[12,5,"2027-01-16"],[15,14,"2027-01-16"],[4,18,"2027-01-16"],[9,1,"2027-01-16"],[8,17,"2027-01-16"],[0,4,"2027-01-24"],[19,9,"2027-01-23"],[14,6,"2027-01-23"],[16,15,"2027-01-23"],[13,11,"2027-01-23"],[1,8,"2027-01-23"],[5,10,"2027-01-23"],[17,7,"2027-01-23"],[3,2,"2027-01-23"],[18,12,"2027-01-23"],[6,0,"2027-02-01"],[12,16,"2027-01-30"],[8,3,"2027-01-30"],[9,18,"2027-01-30"],[15,5,"2027-01-30"],[11,17,"2027-01-30"],[10,13,"2027-01-30"],[4,14,"2027-01-30"],[2,1,"2027-01-30"],[7,19,"2027-01-30"],[0,10,"2027-02-06"],[1,4,"2027-02-06"],[3,9,"2027-02-06"],[16,7,"2027-02-06"],[18,15,"2027-02-06"],[19,12,"2027-02-06"],[14,8,"2027-02-06"],[17,2,"2027-02-06"],[5,11,"2027-02-06"],[13,6,"2027-02-06"],[0,3,"2027-02-10"],[14,5,"2027-02-10"],[15,4,"2027-02-10"],[9,16,"2027-02-10"],[7,11,"2027-02-10"],[18,6,"2027-02-10"],[8,10,"2027-02-10"],[17,13,"2027-02-10"],[12,2,"2027-02-10"],[19,1,"2027-02-10"],[13,0,"2027-02-20"],[2,8,"2027-02-20"],[11,18,"2027-02-20"],[6,15,"2027-02-20"],[10,19,"2027-02-20"],[4,9,"2027-02-20"],[1,17,"2027-02-20"],[3,12,"2027-02-20"],[16,14,"2027-02-20"],[5,7,"2027-02-20"],[0,1,"2027-02-27"],[18,16,"2027-02-27"],[19,3,"2027-02-27"],[15,11,"2027-02-27"],[14,13,"2027-02-27"],[17,5,"2027-02-27"],[7,10,"2027-02-27"],[12,4,"2027-02-27"],[8,6,"2027-02-27"],[9,2,"2027-02-27"],[16,0,"2027-03-03"],[13,8,"2027-03-03"],[11,12,"2027-03-03"],[2,14,"2027-03-03"],[1,18,"2027-03-03"],[5,9,"2027-03-03"],[4,7,"2027-03-03"],[3,17,"2027-03-03"],[6,19,"2027-03-03"],[10,15,"2027-03-03"],[0,14,"2027-03-13"],[5,3,"2027-03-13"],[12,13,"2027-03-13"],[18,17,"2027-03-13"],[4,19,"2027-03-13"],[15,2,"2027-03-13"],[11,8,"2027-03-13"],[10,1,"2027-03-13"],[7,9,"2027-03-13"],[16,6,"2027-03-13"],[2,0,"2027-03-20"],[6,11,"2027-03-20"],[3,15,"2027-03-20"],[19,18,"2027-03-20"],[1,16,"2027-03-20"],[17,4,"2027-03-20"],[9,10,"2027-03-20"],[13,7,"2027-03-20"],[14,12,"2027-03-20"],[8,5,"2027-03-20"],[0,9,"2027-04-10"],[16,19,"2027-04-10"],[5,13,"2027-04-10"],[10,17,"2027-04-10"],[4,8,"2027-04-10"],[15,1,"2027-04-10"],[11,2,"2027-04-10"],[18,14,"2027-04-10"],[12,6,"2027-04-10"],[7,3,"2027-04-10"],[19,0,"2027-04-17"],[3,10,"2027-04-17"],[17,16,"2027-04-17"],[6,5,"2027-04-17"],[13,4,"2027-04-17"],[9,15,"2027-04-17"],[1,7,"2027-04-17"],[2,18,"2027-04-17"],[8,12,"2027-04-17"],[14,11,"2027-04-17"],[0,18,"2027-04-24"],[10,2,"2027-04-24"],[11,1,"2027-04-24"],[12,9,"2027-04-24"],[14,3,"2027-04-24"],[13,16,"2027-04-24"],[8,19,"2027-04-24"],[7,15,"2027-04-24"],[6,17,"2027-04-24"],[5,4,"2027-04-24"],[15,0,"2027-05-01"],[16,8,"2027-05-01"],[3,13,"2027-05-01"],[9,11,"2027-05-01"],[2,6,"2027-05-01"],[17,14,"2027-05-01"],[4,10,"2027-05-01"],[1,12,"2027-05-01"],[18,7,"2027-05-01"],[19,5,"2027-05-01"],[11,0,"2027-05-08"],[2,4,"2027-05-08"],[5,1,"2027-05-08"],[17,19,"2027-05-08"],[13,18,"2027-05-08"],[6,7,"2027-05-08"],[8,15,"2027-05-08"],[3,16,"2027-05-08"],[12,10,"2027-05-08"],[14,9,"2027-05-08"],[0,5,"2027-05-15"],[9,17,"2027-05-15"],[18,3,"2027-05-15"],[7,8,"2027-05-15"],[10,14,"2027-05-15"],[15,12,"2027-05-15"],[16,11,"2027-05-15"],[4,6,"2027-05-15"],[19,2,"2027-05-15"],[1,13,"2027-05-15"],[12,0,"2027-05-23"],[6,9,"2027-05-23"],[8,18,"2027-05-23"],[5,16,"2027-05-23"],[3,4,"2027-05-23"],[13,19,"2027-05-23"],[11,10,"2027-05-23"],[17,15,"2027-05-23"],[14,1,"2027-05-23"],[2,7,"2027-05-23"],[0,17,"2027-05-30"],[19,14,"2027-05-30"],[1,3,"2027-05-30"],[4,11,"2027-05-30"],[15,13,"2027-05-30"],[7,12,"2027-05-30"],[9,8,"2027-05-30"],[16,2,"2027-05-30"],[10,6,"2027-05-30"],[18,5,"2027-05-30"]]};
+let FIX=[],ROUNDS=[],ACTUAL=[],PLAYED=0,LEFT=0;const N=20;
+function init(d){
+  d.teams.forEach(([w,dr,l,gd],i)=>Object.assign(TEAMS[i],{1:w,2:dr,3:l,5:gd}));
+  PLAYED=d.mu.length;ACTUAL=d.mu.map((p,i)=>[i+1,p]);
+  const all=[...d.matches].sort((x,y)=>x[2].localeCompare(y[2]));
+  const mine=all.filter(m=>m[0]===0||m[1]===0), others=all.filter(m=>m[0]!==0&&m[1]!==0);
+  FIX=mine.map(([h,a,date])=>[h===0?a:h,h===0?1:0,date,(h===0?a+"h":h+"a")]);LEFT=FIX.length;
+  let i=0;ROUNDS=mine.map((m,k)=>{const step=[[m[0],m[1]]];while(i<others.length&&(k===mine.length-1||others[i][2]<=m[2])){step.push([others[i][0],others[i][1]]);i++}return step});
+}
+function rng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pts=t=>t[1]*3+t[2];
+function strengths(p){
+  const w=p.form/100;
+  return TEAMS.map(t=>w*(pts(t)/Math.max(1,t[1]+t[2]+t[3])-1.37)*.75+(1-w)*t[4]);
+}
+function lambdas(s,p,k,h,a){
+  const bonus=i=>i===0?(p.boost+(FIX[k][2]>="2027-02-01"?p.win:0))/100:0;
+  const d=s[h]+bonus(h)-s[a]-bonus(a);
+  return [1.50*Math.exp(d/2),1.22*Math.exp(-d/2)];
+}
+function pois(e,r){let u=r(),k=0,q=e,c=q;const l=1/q; // e = exp(-lambda)
+  while(u>c&&k<12){k++;q*=Math.log(l)/k;c+=q}return k}
+function prepare(p){
+  const s=strengths(p);
+  return ROUNDS.map((ms,k)=>ms.map(([h,a])=>{const [x,y]=lambdas(s,p,k,h,a);return[h,a,Math.exp(-x),Math.exp(-y)]}));
+}
+// Probabilities of MU win/draw/loss for every remaining match
+function matchOdds(p){
+  const s=strengths(p);
+  const dist=l=>{const o=[Math.exp(-l)];for(let k=1;k<13;k++)o[k]=o[k-1]*l/k;return o};
+  return FIX.map(([opp,mh],k)=>{
+    const [x,y]=lambdas(s,p,k,mh?0:opp,mh?opp:0), A=dist(mh?x:y), B=dist(mh?y:x);
+    let w=0,d=0,l=0;A.forEach((a,i)=>B.forEach((b,j)=>{const v=a*b;i>j?w+=v:i<j?l+=v:d+=v}));
+    const t=w+d+l;return[w/t,d/t,l/t];
+  });
+}
+// One season. locks[k] = 'W'|'D'|'L'|undefined (MU perspective)
+function season(prep,locks,r,trace){
+  const P=TEAMS.map(pts), G=TEAMS.map(t=>t[5]), mu=[P[0]];
+  for(let k=0;k<LEFT;k++){
+    for(let m=0;m<prep[k].length;m++){
+      const [h,a,eh,ea]=prep[k][m]; let x=pois(eh,r), y=pois(ea,r);
+      const lock=m===0&&locks[FIX[k][3]];
+      if(lock){
+        const res=()=>{const d=h===0?x-y:y-x;return d>0?'W':d<0?'L':'D'};
+        let n=0;while(res()!==lock&&n++<500){x=pois(eh,r);y=pois(ea,r)}
+      }
+      if(x>y)P[h]+=3;else if(x<y)P[a]+=3;else{P[h]++;P[a]++}
+      G[h]+=x-y;G[a]+=y-x;
+      if(m===0&&trace) trace.push({score:h===0?[x,y]:[y,x]});
+    }
+    mu.push(P[0]);
+    if(trace){trace[k].pts=P[0];trace[k].pos=rank(P,G,r)}
+  }
+  return{mu,pos:rank(P,G,r),P,G};
+}
+function rank(P,G,r){let pos=1;for(let i=1;i<N;i++)if(P[i]>P[0]||(P[i]===P[0]&&(G[i]>G[0]||(G[i]===G[0]&&r()<.5))))pos++;return pos}
+</script>
+
+<script>
+const $=id=>document.getElementById(id), SIMS=10000;
+const PRESETS={base:["Базовый",0,0,55],poch:["Эффект Почеттино",25,10,55],rep:["Класс возьмёт своё",0,10,20],same:["Всё по-старому",0,0,100],crisis:["Кризис",-25,-10,80]};
+const HINTS={base:"Форма весит 55%, репутация 45%, без искусственных поправок.",poch:"Команда сильнее уже сейчас и ещё прибавляет с февраля.",rep:"Репутация клубов важнее нынешней таблицы, плюс небольшой эффект окна.",same:"Учитывается только форма уже сыгранных матчей.",crisis:"Команда слабеет сейчас и после зимнего окна."};
+let params={boost:0,win:0,form:55}, locks={}, preset="base", result=null, baseline=null, path=null, runId=0, playTimer=null, trace=null, step=0;
+const pct=v=>v>0&&v<.005?"<1%":v>.995&&v<1?">99%":Math.round(v*100)+"%";
+const signed=v=>(v>0?"+":"")+v+"%";
+
+function syncControls(){
+  $("presetHint").textContent=HINTS[preset]||"Свой сценарий: настроен ползунками.";
+  for(const k of ["boost","win","form"]) $(k).value=params[k];
+  $("vBoost").textContent=signed(params.boost);$("vWin").textContent=signed(params.win);$("vForm").textContent=params.form+"%";
+  document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===preset));
+}
+for(const [k,v] of Object.entries(PRESETS)){
+  const b=document.createElement("button");b.textContent=v[0];b.dataset.k=k;
+  b.onclick=()=>{preset=k;params={boost:v[1],win:v[2],form:v[3]};syncControls();run()};
+  $("presets").appendChild(b);
+}
+for(const k of ["boost","win","form"]){
+  $(k).oninput=e=>{params[k]=+e.target.value;preset="";syncControls()};
+  $(k).onchange=()=>run();
+}
+
+// Monte Carlo in frame-sized chunks so the charts visibly converge
+function run(reseed){
+  const id=++runId; stopPlay(); path=null; trace=null; $("live").hidden=true; $("finalBox").hidden=true; $("play").textContent="▶ Сыграть один сезон";
+  const prep=prepare(params), r=rng(reseed?Math.random()*1e9|0:2026);
+  const hist=Array(N).fill(0), byRound=Array.from({length:LEFT+1},()=>new Uint32Array(120));
+  let done=0;
+  drawMatches();
+  (function chunk(){
+    if(id!==runId) return;
+    const t=performance.now();
+    do{for(let i=0;i<250&&done<SIMS;i++,done++){const s=season(prep,locks,r);hist[s.pos-1]++;s.mu.forEach((v,k)=>byRound[k][v]++)}}
+    while(done<SIMS&&performance.now()-t<14);
+    result=summarise(hist,byRound,done);
+    render();
+    $("status").textContent=done<SIMS?"Симулирую: "+done.toLocaleString("ru")+"…":"Готово: 10 000 сезонов";
+    if(done<SIMS) setTimeout(chunk,16);
+  })();
+}
+function quant(counts,total,q){let c=0;for(let i=0;i<counts.length;i++){c+=counts[i];if(c>=q*total)return i}return counts.length-1}
+function summarise(hist,byRound,n){
+  const bands=byRound.map(c=>[.05,.25,.5,.75,.95].map(q=>quant(c,n,q)));
+  const sum=(a,b)=>hist.slice(a,b).reduce((x,y)=>x+y,0)/n;
+  return{n,bands,share:hist.map(v=>v/n),rel:sum(17,20),top:sum(0,10),six:sum(0,6),
+    pos:[.05,.5,.95].map(q=>quant(hist,n,q)+1)};
+}
+function render(){
+  const R=result, end=R.bands[LEFT];
+  $("tPts").textContent=end[2];$("tRange").textContent="90%: от "+end[0]+" до "+end[4];
+  $("tPos").textContent=R.pos[1];$("tPosR").textContent="90%: с "+R.pos[0]+" по "+R.pos[2];
+  $("tRel").textContent=pct(R.rel);$("tTop").textContent=pct(R.top);$("tSix").textContent=pct(R.six);
+  for(const [el,k] of [["dRel","rel"],["dTop","top"]]){
+    if(!baseline){$(el).innerHTML="&nbsp;";continue}
+    const d=Math.round((R[k]-baseline[k])*100);
+    $(el).textContent=d===0?"как в базовом":(d>0?"+":"−")+Math.abs(d)+" п.п. к базовому";
+  }
+  drawFan();drawHist();
+}
+
+const W=()=>Math.max(300,Math.min(946,$("fan").clientWidth||900));
+function drawFan(){
+  const w=W(),h=Math.max(240,Math.min(380,w*.45)),L=30,R=34,T=10,B=28;
+  const lowest=result.bands;const top=Math.ceil((Math.max(...lowest.map(b=>b[4]),path?Math.max(...path.map(p=>p[1])):0)+4)/10)*10;
+  const X=r=>L+(r-1)/(38-1)*(w-L-R), Y=v=>h-B-v/top*(h-T-B);
+  const line=a=>a.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+  const band=(lo,hi)=>line(result.bands.map((b,i)=>[PLAYED+i,b[hi]]))+line(result.bands.map((b,i)=>[PLAYED+i,b[lo]]).reverse()).replace("M","L")+"Z";
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Прогноз очков по турам">`;
+  for(let v=0;v<=top;v+=10)s+=`<line x1="${L}" x2="${w-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const r of [1,6,11,16,22,27,32,38])s+=`<text x="${X(r)}" y="${h-8}" text-anchor="middle">${r===38?"38 тур":r}</text>`;
+  s+=`<line x1="${X(PLAYED)}" x2="${X(PLAYED)}" y1="${T}" y2="${h-B}" stroke="var(--axis)" stroke-dasharray="3 3"/><text x="${X(PLAYED)+5}" y="${T+10}">прогноз →</text>`;
+  s+=`<path d="${band(0,4)}" fill="var(--s1)" opacity=".15"/><path d="${band(1,3)}" fill="var(--s1)" opacity=".22"/>`;
+  s+=`<path d="${line(result.bands.map((b,i)=>[PLAYED+i,b[2]]))}" fill="none" stroke="var(--s1)" stroke-width="2"/>`;
+  s+=`<path d="${line(ACTUAL)}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  s+=`<text x="${X(38)+5}" y="${Y(result.bands[LEFT][2])+4}" style="fill:var(--ink)">${result.bands[LEFT][2]}</text>`;
+  if(path){const e=path[path.length-1];s+=`<path d="${line(path)}" fill="none" stroke="var(--s2)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${X(e[0])}" cy="${Y(e[1])}" r="5" fill="var(--s2)" stroke="var(--card)" stroke-width="2"/>`}
+  s+=`<line id="cross" y1="${T}" y2="${h-B}" stroke="var(--ink2)" visibility="hidden"/><rect id="hit" x="${L}" y="${T}" width="${w-L-R}" height="${h-T-B}" fill="transparent"/></svg>`;
+  $("fan").innerHTML=s;
+  const hit=$("fan").querySelector("#hit"), cr=$("fan").querySelector("#cross");
+  hit.onpointermove=hit.onpointerdown=e=>{
+    const box=hit.getBoundingClientRect(), r=Math.round(1+(e.clientX-box.left)/box.width*37);
+    cr.setAttribute("x1",X(r));cr.setAttribute("x2",X(r));cr.setAttribute("visibility","visible");
+    let t="Тур "+r;
+    if(r<=PLAYED)t+="\nФакт: "+ACTUAL.find(a=>a[0]===r)[1];
+    else{const b=result.bands[r-PLAYED];t+="\nМедиана: "+b[2]+"\n50%: "+b[1]+"–"+b[3]+"\n90%: "+b[0]+"–"+b[4]}
+    const p=path&&path.find(a=>a[0]===r);if(p&&r>PLAYED)t+="\nСыгранный сезон: "+p[1];
+    tip(e,t);
+  };
+  hit.onpointerleave=()=>{cr.setAttribute("visibility","hidden");$("tip").style.display="none"};
+  $("fanTable").innerHTML="<table><tr><th>Тур</th><th>5%</th><th>25%</th><th>Медиана</th><th>75%</th><th>95%</th></tr>"+result.bands.map((b,i)=>"<tr><td>"+(PLAYED+i)+"</td>"+b.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("")+"</table>";
+}
+function tip(e,text){const t=$("tip");t.textContent=text;t.style.display="block";t.style.left=Math.min(e.clientX+12,innerWidth-t.offsetWidth-6)+"px";t.style.top=Math.max(6,e.clientY-t.offsetHeight-10)+"px"}
+
+function drawHist(){
+  const w=W(),h=230,L=34,B=40,T=16,max=Math.max(.1,Math.ceil(Math.max(...result.share)*20)/20),bw=(w-L)/N;
+  const Y=v=>h-B-v/max*(h-B-T);
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Распределение итоговых мест">`;
+  for(const v of [0,max/2,max])s+=`<line x1="${L}" x2="${w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${+(v*100).toFixed(1)}%</text>`;
+  const best=result.share.indexOf(Math.max(...result.share));
+  result.share.forEach((v,i)=>{
+    const x=L+i*bw+1,wd=bw-2,y=Y(v),r=Math.min(4,h-B-y);
+    if(v>0)s+=`<path d="M${x} ${h-B}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+wd-r}Q${x+wd} ${y} ${x+wd} ${y+r}V${h-B}Z" fill="var(${i>=17?"--bad":"--s1"})"/>`;
+    if(i===best)s+=`<text x="${x+wd/2}" y="${y-4}" text-anchor="middle" style="fill:var(--ink)">${pct(v)}</text>`;
+    s+=`<text x="${x+wd/2}" y="${h-B+14}" text-anchor="middle" ${bw<18&&i%2?'visibility="hidden"':''}>${i+1}</text><rect data-i="${i}" x="${x}" y="${T}" width="${wd}" height="${h-B-T}" fill="transparent"/>`;
+  });
+  s+=`<text x="${L+18.5*bw}" y="${h-6}" text-anchor="middle">▲ вылет</text><text x="${L}" y="${h-6}">место →</text></svg>`;
+  $("hist").innerHTML=s;
+  $("hist").querySelectorAll("rect").forEach(el=>{el.onpointermove=el.onpointerdown=e=>{const i=+el.dataset.i;tip(e,(i+1)+"-е место: "+(result.share[i]*100).toFixed(1)+"%")};el.onpointerleave=()=>$("tip").style.display="none"});
+}
+
+function drawMatches(){
+  const odds=matchOdds(params), box=$("matches");
+  if(!box.children.length) FIX.forEach(([opp,mh,date],k)=>{
+    const d=document.createElement("div");d.className="match";
+    d.innerHTML=`<div><b>${TEAMS[opp][0]}</b><div class="sub">${date.slice(8)}.${date.slice(5,7)} · ${mh?"дома":"в гостях"}</div></div><div class="bar"><span style="background:var(--s1);color:#fff"></span><span style="background:var(--mid)"></span><span style="background:var(--bad);color:#fff"></span></div><div class="locks">${[["W","В","победа"],["D","Н","ничья"],["L","П","поражение"]].map(o=>`<button data-r="${o[0]}" aria-label="${TEAMS[opp][0]} ${date}: ${o[2]}">${o[1]}</button>`).join("")}</div>`;
+    d.querySelectorAll("button").forEach(b=>b.onclick=()=>{const id=FIX[k][3];locks[id]===b.dataset.r?delete locks[id]:locks[id]=b.dataset.r;run()});
+    box.appendChild(d);
+  });
+  [...box.children].forEach((d,k)=>{
+    const id=FIX[k][3], o=locks[id]?["W","D","L"].map(x=>+(x===locks[id])):odds[k];
+    d.querySelectorAll(".bar span").forEach((sp,i)=>{sp.style.flex="0 0 "+(o[i]*100)+"%";sp.textContent=o[i]>.12?Math.round(o[i]*100):""});
+    d.querySelector(".bar").title="Победа "+pct(o[0])+", ничья "+pct(o[1])+", поражение "+pct(o[2]);
+    d.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",locks[id]===b.dataset.r));
+  });
+}
+$("next3").onclick=()=>{FIX.slice(0,3).forEach(f=>locks[f[3]]="W");run()};
+$("clear").onclick=()=>{locks={};run()};
+
+// Animated single season
+function stopPlay(){clearInterval(playTimer);playTimer=null;$("stop").hidden=true}
+function tick(){
+  const t=trace.t[step], [opp,mh,date]=FIX[step];
+  path.push([PLAYED+step+1,t.pts]);
+  $("lMatch").textContent=TEAMS[opp][0]+(mh?" (дома)":" (в гостях)");
+  const [a,b]=t.score;$("lScore").textContent=a+" : "+b+(a>b?" · победа":a<b?" · поражение":" · ничья");
+  $("lPts").textContent=t.pts;$("lPos").textContent=t.pos+"-е";
+  drawFan();step++;
+  FX.result(a,b);
+  if(step===LEFT){stopPlay();$("play").textContent="▶ Сыграть другой сезон";showFinal();FX.final(t.pos<=17)}
+}
+function showFinal(){
+  const {P,G}=trace.end, pos=trace.t[LEFT-1].pos;
+  const others=TEAMS.map((t,i)=>i).slice(1).sort((a,b)=>P[b]-P[a]||G[b]-G[a]);others.splice(pos-1,0,0);
+  $("finalTable").innerHTML="<table><tr><th>#</th><th class='l'>Клуб</th><th>Очки</th></tr>"+others.map((i,n)=>`<tr${i===0?" style='font-weight:700'":""}><td>${n+1}</td><td class="l">${TEAMS[i][0]}${n>=17?" ▼":""}</td><td>${P[i]}</td></tr>`).join("")+"</table>";
+  $("finalBox").hidden=false;
+}
+function resume(){$("stop").hidden=false;$("stop").textContent="Пауза";playTimer=setInterval(tick,matchMedia("(prefers-reduced-motion:reduce)").matches?60:550)}
+$("play").onclick=()=>{
+  stopPlay();const t=[];const end=season(prepare(params),locks,rng(Math.random()*1e9|0),t);
+  trace={t,end};step=0;FX.kickoff();path=[[PLAYED,pts(TEAMS[0])]];$("live").hidden=false;$("finalBox").hidden=true;tick();resume();
+};
+$("stop").onclick=()=>{if(playTimer){clearInterval(playTimer);playTimer=null;$("stop").textContent="Продолжить"}else resume()};
+
+function header(){
+  const me=TEAMS[0];let pos=1;for(const t of TEAMS.slice(1))if(pts(t)>pts(me)||(pts(t)===pts(me)&&t[5]>me[5]))pos++;
+  return (LEFT?"":"сезон завершён · ")+"сыграно матчей: "+PLAYED+", место: "+pos+", очков: "+pts(me)+" (побед: "+me[1]+", ничьих: "+me[2]+", поражений: "+me[3]+")";
+}
+function start(d){
+  init(d);
+  $("asOf").textContent="АПЛ 2026/27 · результаты по "+d.asOf.split("-").reverse().join(".")+" · "+header();
+  $("leftTitle").textContent="Оставшиеся матчи ("+LEFT+"): «а что, если?»";
+  if(!LEFT){document.querySelectorAll("main>section,.tiles").forEach(e=>e.hidden=true);return}
+  syncControls();run();makeBaseline();
+}
+fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>DEFAULT_DATA).then(start);
+// The untouched base scenario, computed on its own so the comparison survives early clicks and reloads
+function makeBaseline(){
+  const prep=prepare({boost:0,win:0,form:55}),r=rng(2026),hist=Array(N).fill(0),by=Array.from({length:LEFT+1},()=>new Uint32Array(120));let n=0;
+  (function chunk(){
+    const t=performance.now();
+    do{for(let i=0;i<250&&n<SIMS;i++,n++){const s=season(prep,{},r);hist[s.pos-1]++;s.mu.forEach((v,k)=>by[k][v]++)}}while(n<SIMS&&performance.now()-t<8);
+    if(n<SIMS)setTimeout(chunk,16);else{baseline=summarise(hist,by,SIMS);if(result)render()}
+  })();
+}
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>result&&render(),150)});
+</script>
+</body>
+</html>
