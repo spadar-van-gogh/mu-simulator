@@ -19,7 +19,7 @@ def build(matches):
     if len(matches) != 380:
         sys.exit(f"Expected 380 matches, got {len(matches)}; data.json left unchanged")
     teams = [[0, 0, 0, 0, 0, 0, ""] for _ in CLUBS]  # W, D, L, goal diff, scored, conceded, last 5
-    mu, rest, last, points = [], [], "", 0
+    mu, rest, played, last, points = [], [], [], "", 0
     for m in sorted(matches, key=lambda m: m["utcDate"]):
         h, a = club(m["homeTeam"]["name"]), club(m["awayTeam"]["name"])
         day = m["utcDate"][:10]
@@ -27,6 +27,7 @@ def build(matches):
             rest.append([h, a, day])
             continue
         hg, ag = m["score"]["fullTime"]["home"], m["score"]["fullTime"]["away"]
+        played.append([h, a, hg, ag, day, m["matchday"]])
         for team, scored, conceded in ((h, hg, ag), (a, ag, hg)):
             diff = scored - conceded
             result = 0 if diff > 0 else 1 if diff == 0 else 2
@@ -40,7 +41,7 @@ def build(matches):
                 points += 3 if diff > 0 else 1 if diff == 0 else 0
                 mu.append(points)
         last = max(last, day)
-    return {"asOf": last, "teams": teams, "mu": mu, "matches": rest}
+    return {"asOf": last, "teams": teams, "mu": mu, "matches": rest, "played": played}
 
 
 if __name__ == "__main__":

@@ -123,6 +123,15 @@ details{margin-top:8px;font-size:13px}table{border-collapse:collapse;font-varian
 <div id="hist"></div>
 </section>
 
+<section class="card" id="histBox" hidden>
+<h2>Как менялся прогноз</h2>
+<p class="sub">Каждая точка — прогноз, посчитанный только по матчам, сыгранным к концу этого тура. Прошлые туры пересчитаны задним числом нынешней моделью по выбранному сценарию, фиксации матчей не учитываются.</p>
+<div class="legend"><span><i style="background:var(--s1)"></i>топ-10</span><span><i style="background:var(--s2)"></i>топ-6</span><span><i style="background:var(--bad)"></i>вылет</span></div>
+<p class="sub" id="histStatus" aria-live="polite"></p>
+<div id="trend"></div>
+<details><summary>Таблица значений</summary><div class="scroll" id="trendTable"></div></details>
+</section>
+
 <section class="card">
 <style>.match{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(120px,1.4fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--grid)}
 .bar{display:flex;gap:2px;height:20px;font-size:11px;line-height:20px;text-align:center;overflow:hidden;border-radius:4px}.bar span{transition:flex-basis .5s;overflow:hidden;min-width:0}
@@ -284,8 +293,9 @@ function strengths(p){
   const w=p.form/100;
   return TEAMS.map(t=>w*(pts(t)/Math.max(1,t[1]+t[2]+t[3])-1.37)*.75+(1-w)*t[4]);
 }
-function lambdas(s,p,k,h,a){
-  const bonus=i=>i===0?(p.boost+(FIX[k][2]>="2027-02-01"?p.win:0))/100:0;
+function lambdas(s,p,k,h,a){return matchLambdas(s,p,FIX[k][2],h,a)}
+function matchLambdas(s,p,date,h,a){
+  const bonus=i=>i===0?(p.boost+(date>="2027-02-01"?p.win:0))/100:0;
   const d=s[h]+bonus(h)-s[a]-bonus(a);
   return [1.50*Math.exp(d/2),1.22*Math.exp(-d/2)];
 }
@@ -369,7 +379,7 @@ function run(reseed){
     result=summarise(hist,byRound,done);
     render();
     $("status").textContent=done<SIMS?"Симулирую: "+done.toLocaleString("ru")+"…":"Готово: 10 000 сезонов";
-    if(done<SIMS) setTimeout(chunk,16);
+    if(done<SIMS) setTimeout(chunk,16); else runTrend();
   })();
 }
 function quant(counts,total,q){let c=0;for(let i=0;i<counts.length;i++){c+=counts[i];if(c>=q*total)return i}return counts.length-1}
@@ -502,6 +512,7 @@ function header(){
 }
 function start(d){
   init(d);
+  PLAYEDM=d.played||[];RESTM=d.matches;
   $("asOf").textContent="АПЛ 2026/27 · результаты по "+d.asOf.split("-").reverse().join(".")+" · "+header();
   // next opponent of every club, for the "?" box
   FIXNEXT=[];for(const [h,a] of [...d.matches].sort((x,y)=>x[2].localeCompare(y[2]))){FIXNEXT[h]??=TEAMS[a][0]+" (дома)";FIXNEXT[a]??=TEAMS[h][0]+" (в гостях)"}
@@ -520,7 +531,89 @@ function makeBaseline(){
     if(n<SIMS)setTimeout(chunk,16);else{baseline=summarise(hist,by,SIMS);if(result)render()}
   })();
 }
-let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>result&&render(),150)});
+// Forecast history: the same model re-run on what was known after each round
+let PLAYEDM=[],RESTM=[],trend=[],trendKey="",trendId=0;
+function trendRounds(){ // rounds with at least half of their matches played
+  const c={};for(const m of PLAYEDM)c[m[5]]=(c[m[5]]||0)+1;
+  return [0,...Object.keys(c).map(Number).filter(r=>c[r]>=5).sort((a,b)=>a-b)];
+}
+// Returns a function that simulates one season from the state after round "upto"
+function snapshot(upto,p,r){
+  const P=Array(N).fill(0),G=Array(N).fill(0),g=Array(N).fill(0),rest=RESTM.slice();
+  for(const [h,a,x,y,date,md] of PLAYEDM){
+    if(md>upto){rest.push([h,a,date]);continue}
+    if(x>y)P[h]+=3;else if(x<y)P[a]+=3;else{P[h]++;P[a]++}
+    G[h]+=x-y;G[a]+=y-x;g[h]++;g[a]++;
+  }
+  const w=p.form/100, s=TEAMS.map((t,i)=>w*(P[i]/Math.max(1,g[i])-1.37)*.75+(1-w)*t[4]);
+  const prep=rest.map(([h,a,date])=>{const [x,y]=matchLambdas(s,p,date,h,a);return[h,a,Math.exp(-x),Math.exp(-y)]});
+  return{mine:P[0],sim:()=>{
+    const q=P.slice(),d=G.slice();
+    for(const [h,a,eh,ea] of prep){const x=pois(eh,r),y=pois(ea,r);if(x>y)q[h]+=3;else if(x<y)q[a]+=3;else{q[h]++;q[a]++}d[h]+=x-y;d[a]+=y-x}
+    return{pos:rank(q,d,r),pts:q[0]};
+  }};
+}
+function runTrend(){
+  if(!PLAYEDM.length||!LEFT)return;
+  const key=JSON.stringify(params);if(key===trendKey)return;
+  trendKey=key;const id=++trendId,p={...params},rounds=trendRounds(),out=[];
+  $("histBox").hidden=false;
+  // the previous chart stays, dimmed, until the first new point is ready
+  $("histStatus").textContent="Считаю историю…";$("trend").style.opacity=.4;
+  (function point(i){
+    if(id!==trendId)return;
+    const r=rng(2026), now=i===rounds.length-1, hist=Array(N).fill(0), points=new Uint32Array(120);
+    // the latest point uses the main engine, so it matches the figures above
+    const prep=now&&prepare(p), past=!now&&snapshot(rounds[i],p,r);
+    let n=0;
+    (function chunk(){
+      if(id!==trendId)return;
+      const t=performance.now();
+      do{for(let j=0;j<100&&n<SIMS;j++,n++){
+        let pos,end;
+        if(now){const x=season(prep,{},r);pos=x.pos;end=x.mu[LEFT]}else{const x=past.sim();pos=x.pos;end=x.pts}
+        hist[pos-1]++;points[end]++;
+      }}while(n<SIMS&&performance.now()-t<14);
+      if(n<SIMS)return setTimeout(chunk,0);
+      const sum=(a,b)=>hist.slice(a,b).reduce((x,y)=>x+y,0)/n;
+      out.push({round:rounds[i],mine:now?pts(TEAMS[0]):past.mine,top:sum(0,10),six:sum(0,6),rel:sum(17,20),pos:quant(hist,n,.5)+1,pts:quant(points,n,.5)});
+      trend=out.slice();$("trend").style.opacity=1;drawTrend(rounds[rounds.length-1]);
+      const more=i+1<rounds.length;
+      $("histStatus").textContent=more?"Считаю историю: "+(i+1)+" из "+rounds.length+"…":"";
+      if(more)setTimeout(()=>point(i+1),0);
+    })();
+  })(0);
+}
+const LINES=[["top","топ-10","--s1"],["six","топ-6","--s2"],["rel","вылет","--bad"]];
+const roundName=r=>r?"после "+r+"-го тура":"до старта сезона";
+function drawTrend(last){
+  if(!trend.length)return;
+  const w=W(),h=260,L=40,R=16,T=12,B=40,span=Math.max(1,last);
+  const top=Math.min(100,Math.max(20,Math.ceil(Math.max(...trend.map(t=>Math.max(t.top,t.six,t.rel)))*10+.5)*10));
+  const X=r=>L+r/span*(w-L-R), Y=v=>h-B-v*100/top*(h-T-B);
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="История прогноза по турам">`;
+  for(let v=0;v<=top;v+=top>50?20:10)s+=`<line x1="${L}" x2="${w-R}" y1="${Y(v/100)}" y2="${Y(v/100)}" stroke="var(--grid)"/><text x="${L-6}" y="${Y(v/100)+4}" text-anchor="end">${v}%</text>`;
+  const gap=Math.max(1,Math.ceil(span/((w-L-R)/34)));
+  for(let r=0;r<=last;r+=gap)s+=`<text x="${X(r)}" y="${h-B+16}" text-anchor="middle">${r||"старт"}</text>`;
+  s+=`<text x="${w-R}" y="${h-6}" text-anchor="end">тур →</text>`;
+  for(const [k,,c] of LINES){
+    s+=`<path d="${trend.map((t,i)=>(i?"L":"M")+X(t.round).toFixed(1)+" "+Y(t[k]).toFixed(1)).join("")}" fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round"/>`;
+    s+=trend.map(t=>`<circle cx="${X(t.round)}" cy="${Y(t[k])}" r="3" fill="var(${c})"/>`).join("");
+  }
+  s+=`<line id="tcross" y1="${T}" y2="${h-B}" stroke="var(--ink2)" visibility="hidden"/><rect id="thit" x="${L-8}" y="${T}" width="${w-L-R+16}" height="${h-T-B}" fill="transparent"/></svg>`;
+  $("trend").innerHTML=s;
+  const hit=$("trend").querySelector("#thit"), cr=$("trend").querySelector("#tcross");
+  hit.onpointermove=hit.onpointerdown=e=>{
+    const box=hit.getBoundingClientRect(), at=(e.clientX-box.left)/box.width*(w-L-R+16)-8;
+    const t=trend.reduce((a,b)=>Math.abs(X(b.round)-L-at)<Math.abs(X(a.round)-L-at)?b:a);
+    cr.setAttribute("x1",X(t.round));cr.setAttribute("x2",X(t.round));cr.setAttribute("visibility","visible");
+    const n=roundName(t.round);
+    tip(e,n[0].toUpperCase()+n.slice(1)+" (очков: "+t.mine+")\n"+LINES.map(([k,name])=>name+": "+pct(t[k])).join("\n")+"\nпрогноз: "+t.pos+"-е место, "+t.pts+" очк.");
+  };
+  hit.onpointerleave=()=>{cr.setAttribute("visibility","hidden");$("tip").style.display="none"};
+  $("trendTable").innerHTML="<table><tr><th>Тур</th><th>Очки тогда</th><th>Топ-10</th><th>Топ-6</th><th>Вылет</th><th>Место</th><th>Очки в мае</th></tr>"+trend.map(t=>`<tr><td>${t.round||"старт"}</td><td>${t.mine}</td><td>${pct(t.top)}</td><td>${pct(t.six)}</td><td>${pct(t.rel)}</td><td>${t.pos}</td><td>${t.pts}</td></tr>`).join("")+"</table>";
+}
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(result){render();drawTrend(trendRounds().pop())}},150)});
 </script>
 </body>
 </html>
